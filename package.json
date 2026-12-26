@@ -2,7 +2,7 @@
   "name": "@denote/plugin-import-export",
   "version": "0.1.0",
   "private": true,
-  "description": "HTML and PDF export and Notion clean-up for notes.",
+  "description": "Copy notes as HTML, export them to HTML, PDF, or Word with Pandoc, and clean up Notion exports.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -14,7 +14,8 @@
     "dist",
     "plugin.json",
     "guide.md",
-    "icon.svg"
+    "icon.svg",
+    "legal"
   ],
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
@@ -28,7 +29,8 @@
     "dev": "denote-plugin dev"
   },
   "dependencies": {
-    "@denote/plugin-sdk": "github:denote-io/denote-plugin-sdk#v0.3.0"
+    "@denote/plugin-sdk": "github:denote-io/denote-plugin-sdk#v0.3.0",
+    "marked": "18.4.4"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
