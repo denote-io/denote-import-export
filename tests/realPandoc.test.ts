@@ -50,7 +50,7 @@ describe.runIf(pandoc)("the title in a real Pandoc export", () => {
       encoding: "utf8",
     });
     const paragraphs = [...xml.matchAll(/<w:p[ >].*?<\/w:p>/gs)].map((match) =>
-      match[0].replace(/<[^>]+>/g, ""),
+      match[0].replace(/<[^>]+>/g, "").trim(),
     );
     expect(paragraphs).toEqual(["Site plan", "Text."]);
   });
