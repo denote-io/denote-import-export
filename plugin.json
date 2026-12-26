@@ -3,7 +3,7 @@
   "id": "denote.import-export",
   "name": "Import and export",
   "version": "0.1.0",
-  "description": "HTML and PDF export and Notion clean-up for notes.",
+  "description": "Copy notes as HTML, export them to HTML, PDF, or Word with Pandoc, and clean up Notion exports.",
   "publisher": {
     "name": "Denote",
     "url": "https://github.com/denote-io/denote-import-export"
@@ -17,7 +17,89 @@
     "minimumDenoteVersion": "1.1.14",
     "maximumDenoteVersion": "2.0.0"
   },
-  "permissions": [],
+  "permissions": [
+    {
+      "capability": "commands"
+    },
+    {
+      "capability": "sidebar"
+    },
+    {
+      "capability": "note-events"
+    },
+    {
+      "capability": "workspace-write"
+    },
+    {
+      "capability": "clipboard-write"
+    },
+    {
+      "capability": "project-context"
+    },
+    {
+      "capability": "process",
+      "executables": {
+        "macos": [
+          "/opt/homebrew/bin/pandoc",
+          "/usr/local/bin/pandoc"
+        ],
+        "linux": [
+          "/usr/bin/pandoc",
+          "/usr/local/bin/pandoc"
+        ],
+        "windows": [
+          "C:\\Program Files\\Pandoc\\pandoc.exe"
+        ]
+      }
+    }
+  ],
   "entrypoint": "dist/index.js",
-  "documentation": "guide.md"
+  "legal": [
+    "legal/THIRD_PARTY_NOTICES.md",
+    "legal/marked-LICENSE.md"
+  ],
+  "documentation": "guide.md",
+  "settings": {
+    "version": 1,
+    "properties": {
+      "pdfEngine": {
+        "type": "select",
+        "title": "PDF engine",
+        "description": "Program Pandoc uses to make a PDF. It must be installed and on the PATH that Denote was started with.",
+        "default": "default",
+        "options": [
+          {
+            "value": "default",
+            "label": "Chosen by Pandoc (pdflatex)"
+          },
+          {
+            "value": "tectonic",
+            "label": "Tectonic"
+          },
+          {
+            "value": "weasyprint",
+            "label": "WeasyPrint"
+          },
+          {
+            "value": "wkhtmltopdf",
+            "label": "wkhtmltopdf"
+          },
+          {
+            "value": "typst",
+            "label": "Typst"
+          },
+          {
+            "value": "xelatex",
+            "label": "XeLaTeX"
+          }
+        ]
+      },
+      "includeFrontmatter": {
+        "type": "boolean",
+        "title": "Include frontmatter in copied HTML",
+        "description": "Show the note's frontmatter as a table at the top of the copied HTML.",
+        "default": false
+      }
+    }
+  }
 }
