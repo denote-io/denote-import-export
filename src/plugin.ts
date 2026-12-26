@@ -146,6 +146,7 @@ export async function activateImportExport(
       const projectRoot = projectContext.getCurrent()?.rootPath ?? null;
       const path = requireNote();
       const note = await workspace(action).readText(path);
+      const { title, inText } = noteTitle(note.content, path);
       const run = await runExport(
         process,
         pandoc === null ? executables : [[pandoc], ...executables],
@@ -153,7 +154,8 @@ export async function activateImportExport(
           notePath: path,
           projectRoot,
           format,
-          title: noteTitle(note.content, path),
+          title,
+          titleInText: inText,
           pdfEngine: settings.pdfEngine,
         },
       );

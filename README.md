@@ -44,7 +44,8 @@ archive bytes stable. The plugin bundles one runtime dependency besides the
 SDK: [marked](https://github.com/markedjs/marked), which turns Markdown into
 HTML for the copy command.
 
-The tests do not need Pandoc. They run the export commands against a fake
+The tests do not need Pandoc, except `tests/realPandoc.test.ts`, which runs only
+when `PANDOC` names an executable, as in CI. They run the export commands against a fake
 process runner that answers like the Denote host.
 
 ## How it works
@@ -78,7 +79,8 @@ Pandoc runs through the `process` permission:
   reads the project root from `project-context` and rewrites the note and
   output paths to start with `./` or `../` from that folder.
 - The arguments are `<note> --from gfm --standalone --metadata title=<title>
-  --output <note>.<ending>`. PDF and Word add `--resource-path` for the working
+  --output <note>.<ending>`. When the first heading is the title, `title` is
+  empty and `pagetitle` names the page, so Pandoc does not print it twice. PDF and Word add `--resource-path` for the working
   folder and the folder of the note, because Denote resolves images from the
   note while Pandoc resolves them from the working folder. PDF adds
   `--pdf-engine` when the setting names one.

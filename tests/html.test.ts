@@ -12,27 +12,39 @@ function main(source: string): string {
 
 describe("noteTitle", () => {
   it("prefers the frontmatter title, then the first heading, then the file name", () => {
-    expect(noteTitle('---\ntitle: "Plan: phase two"\n---\n# Heading\n', "a/b.md")).toBe(
+    expect(noteTitle('---\ntitle: "Plan: phase two"\n---\n# Heading\n', "a/b.md").title).toBe(
       "Plan: phase two",
     );
-    expect(noteTitle("---\ntags: [x]\n---\nIntro.\n\n## First *heading*\n\n# Later\n", "a/b.md")).toBe(
+    expect(noteTitle("---\ntags: [x]\n---\nIntro.\n\n## First *heading*\n\n# Later\n", "a/b.md").title).toBe(
       "First heading",
     );
-    expect(noteTitle("Just text.\n", "Folder/Sample note.md")).toBe("Sample note");
-    expect(noteTitle("", ".md")).toBe("Untitled");
+    expect(noteTitle("Just text.\n", "Folder/Sample note.md").title).toBe("Sample note");
+    expect(noteTitle("", ".md").title).toBe("Untitled");
   });
 
   it("reads a heading as plain text on one line", () => {
     expect(
-      noteTitle("# Q&amp;A with `code`, [a link](x.md) <b>and</b> ![logo](l.png)\n", "n.md"),
+      noteTitle("# Q&amp;A with `code`, [a link](x.md) <b>and</b> ![logo](l.png)\n", "n.md").title,
     ).toBe("Q&A with code, a link and logo");
-    expect(noteTitle("Setext\ttitle\n=====\n", "n.md")).toBe("Setext title");
-    expect(noteTitle("```\n# not a heading\n```\n", "Notes/Fallback.markdown")).toBe("Fallback");
+    expect(noteTitle("Setext\ttitle\n=====\n", "n.md").title).toBe("Setext title");
+    expect(noteTitle("```\n# not a heading\n```\n", "Notes/Fallback.markdown").title).toBe("Fallback");
   });
 
   it("skips an empty frontmatter title and cuts a very long one", () => {
-    expect(noteTitle("---\ntitle:\n---\n# Heading\n", "n.md")).toBe("Heading");
-    expect(noteTitle(`# ${"x".repeat(300)}\n`, "n.md")).toBe("x".repeat(200));
+    expect(noteTitle("---\ntitle:\n---\n# Heading\n", "n.md").title).toBe("Heading");
+    expect(noteTitle(`# ${"x".repeat(300)}\n`, "n.md").title).toBe("x".repeat(200));
+  });
+});
+
+describe("noteTitle in the text", () => {
+  it.each([
+    ["# Trip\n\nText.\n", true],
+    ["---\ntitle: Trip\n---\n# trip\n", true],
+    ["Intro.\n\n## Trip\n", true],
+    ["---\ntitle: Trip\n---\n# Day one\n", false],
+    ["Text.\n", false],
+  ])("reads %j as %s", (source, inText) => {
+    expect(noteTitle(source, "Notes/Trip.md").inText).toBe(inText);
   });
 });
 
@@ -126,7 +138,7 @@ describe("renderHtmlDocument", () => {
     expect(page.querySelectorAll("main > br")).toHaveLength(1);
     expect(page.querySelector("p.raw")?.textContent).toBe('<br class="x" onclick="steal()">');
     expect(page.querySelectorAll("br")).toHaveLength(4);
-    expect(noteTitle("# One<br>two\n", "n.md")).toBe("One two");
+    expect(noteTitle("# One<br>two\n", "n.md").title).toBe("One two");
   });
 
   it("keeps http, https, mailto, and relative targets and drops the rest", () => {

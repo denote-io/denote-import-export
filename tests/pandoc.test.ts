@@ -61,6 +61,7 @@ describe("planExport", () => {
     notePath: "Notes/Trip.md",
     projectRoot: null,
     title: "Trip",
+    titleInText: false,
     pdfEngine: "default",
   } as const;
 
@@ -116,12 +117,18 @@ describe("planExport", () => {
     );
   });
 
+  it("prints no title that the text already shows, and still names the page", () => {
+    const { arguments: args } = planExport({ ...request, titleInText: true, format: "html" });
+    expect(args.slice(4, 8)).toEqual(["--metadata", "title=", "--metadata", "pagetitle=Trip"]);
+  });
+
   it("rebases both paths on the project root and keeps the title on one line", () => {
     const plan = planExport({
       notePath: "Work/Site/docs/My plan.markdown",
       projectRoot: "Work/Site",
       format: "docx",
       title: "Line one\nline\ttwo",
+      titleInText: false,
       pdfEngine: "xelatex",
     });
     expect(plan.output).toBe("Work/Site/docs/My plan.docx");
@@ -253,6 +260,7 @@ describe("runExport", () => {
     notePath: "Notes/Trip.md",
     projectRoot: null,
     title: "Trip",
+    titleInText: false,
     format: "pdf",
     pdfEngine: "typst",
   } as const;
