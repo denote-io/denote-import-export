@@ -65,6 +65,8 @@ export interface ExportRequest {
   projectRoot: string | null;
   format: ExportFormat;
   title: string;
+  /** The text of the note already shows the title, so Pandoc must not print it again. */
+  titleInText: boolean;
   pdfEngine: PdfEngine;
 }
 
@@ -82,6 +84,17 @@ export interface ExportPlan {
 function resourcePaths(input: string): string[] {
   const folder = input.slice(0, input.lastIndexOf("/"));
   return ["--resource-path=.", ...(folder === "." ? [] : [`--resource-path=${folder}`])];
+}
+
+/**
+ * Pandoc prints the `title` metadata above the text. When the text already
+ * shows it, an empty value also overrides a frontmatter `title`, and
+ * `pagetitle` still names the HTML page.
+ */
+function titleArguments(title: string, inText: boolean): string[] {
+  return inText
+    ? ["--metadata", "title=", "--metadata", `pagetitle=${title}`]
+    : ["--metadata", `title=${title}`];
 }
 
 /**
@@ -111,8 +124,7 @@ export function planExport(request: ExportRequest, enginePath?: string): ExportP
       "--from",
       "gfm",
       "--standalone",
-      "--metadata",
-      `title=${title}`,
+      ...titleArguments(title, request.titleInText),
       "--output",
       processPath(output, projectRoot),
       ...(format === "html" ? [] : resourcePaths(input)),

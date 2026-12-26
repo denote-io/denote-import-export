@@ -73,7 +73,8 @@ with the name of the note and the ending `.html`, `.pdf`, or `.docx`. A file
 with that name is replaced without a question.
 
 Pandoc reads the note as GitHub-flavored Markdown and gets the same title as
-the copied HTML. It follows its own rules for raw HTML, footnotes, and math, so
+the copied HTML. It prints that title above the text only when the first
+heading does not show it already, so the title appears once. It follows its own rules for raw HTML, footnotes, and math, so
 its HTML can differ from the copied HTML. For a PDF or Word file it looks for a
 linked image in the folder of the note, then in the folder of the active
 project, or in the vault when no project is active.
@@ -162,9 +163,9 @@ until you choose **Delete saved data** for the plugin.
 - **Pandoc failed or was stopped.** The view shows what Pandoc printed. A note
   with many images can pass the limits of 30 seconds and 1 MiB. Export it to
   HTML, which links the images, or split the note.
-- **The title shows twice in an export.** Pandoc prints the title above the
-  text. A note that has its title as first heading shows it again there. Put
-  the title into the frontmatter as `title` and remove the heading.
+- **An export shows a title and a different heading.** The frontmatter `title`
+  and the first heading are not the same text, so both are kept. Make them the
+  same, or remove one.
 - **An image is missing in a PDF or Word file.** Pandoc did not find it in the
   folder of the note or the working folder, or could not download it. The view
   shows the warning of Pandoc.

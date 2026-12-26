@@ -194,25 +194,37 @@ function singleLine(text: string): string {
   return [...flat].slice(0, MAX_TITLE_LENGTH).join("").trim();
 }
 
-function titleOf(note: ParsedNote, path: string): string {
-  const frontmatter =
-    note.entries.find((entry) => entry.key.toLowerCase() === "title")?.value ?? "";
+function frontmatterTitle(note: ParsedNote): string {
+  return note.entries.find((entry) => entry.key.toLowerCase() === "title")?.value ?? "";
+}
+
+function firstHeading(note: ParsedNote): string {
   const heading = note.tokens.find((token) => token.type === "heading");
-  const headingText =
-    heading && "tokens" in heading && Array.isArray(heading.tokens)
-      ? decodeReferences(plainText(heading.tokens))
-      : "";
+  return heading && "tokens" in heading && Array.isArray(heading.tokens)
+    ? decodeReferences(plainText(heading.tokens))
+    : "";
+}
+
+function titleOf(note: ParsedNote, path: string): string {
   const fileName = (path.split(/[\\/]/).pop() ?? "").replace(/\.[^.]*$/, "");
   return (
-    [frontmatter, headingText, fileName]
+    [frontmatterTitle(note), firstHeading(note), fileName]
       .map(singleLine)
       .find((title) => title !== "") ?? "Untitled"
   );
 }
 
-/** Title of a note: frontmatter `title`, else its first heading, else its file name. */
-export function noteTitle(source: string, path: string): string {
-  return titleOf(parseNote(source, path), path);
+export interface NoteTitle {
+  /** Frontmatter `title`, else the first heading, else the file name. */
+  title: string;
+  /** The first heading already shows the title in the text of the note. */
+  inText: boolean;
+}
+
+export function noteTitle(source: string, path: string): NoteTitle {
+  const note = parseNote(source, path);
+  const title = titleOf(note, path);
+  return { title, inText: singleLine(firstHeading(note)).toLowerCase() === title.toLowerCase() };
 }
 
 function frontmatterTable(entries: readonly FrontmatterEntry[]): string {
