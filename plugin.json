@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "denote.import-export",
   "name": "Import and export",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Copy notes as HTML, export them to HTML, PDF, or Word with Pandoc, and clean up Notion exports.",
   "publisher": {
     "name": "Denote",
